@@ -1,0 +1,81 @@
+{
+  "musteriler": [
+    {
+      "musteri_id": "MST-001",
+      "musteri_adi": "Ahmet Yılmaz",
+      "segment": "VIP",
+      "yillik_alisveris_tl": 75000,
+      "oncelikli_destek": true,
+      "iade_suresi_gun": 30,
+      "otomatik_kupon_hakki": true,
+      "max_iade_tutari_tl": 10000,
+      "notlar": "Öncelikli destek, 24 saat çözüm garantisi"
+    },
+    {
+      "musteri_id": "MST-002",
+      "musteri_adi": "Ayşe Kara",
+      "segment": "Gold",
+      "yillik_alisveris_tl": 32000,
+      "oncelikli_destek": false,
+      "iade_suresi_gun": 21,
+      "otomatik_kupon_hakki": false,
+      "max_iade_tutari_tl": 5000,
+      "notlar": "48 saat çözüm süresi"
+    },
+    {
+      "musteri_id": "MST-003",
+      "musteri_adi": "Mehmet Demir",
+      "segment": "Standart",
+      "yillik_alisveris_tl": 8000,
+      "oncelikli_destek": false,
+      "iade_suresi_gun": 14,
+      "otomatik_kupon_hakki": false,
+      "max_iade_tutari_tl": 2000,
+      "notlar": "Standart prosedür uygulanır"
+    },
+    {
+      "musteri_id": "MST-004",
+      "musteri_adi": "Zeynep Çelik",
+      "segment": "VIP",
+      "yillik_alisveris_tl": 95000,
+      "oncelikli_destek": true,
+      "iade_suresi_gun": 30,
+      "otomatik_kupon_hakki": true,
+      "max_iade_tutari_tl": 15000,
+      "notlar": "Stratejik müşteri, müdür onayı ile istisna yapılabilir"
+    },
+    {
+      "musteri_id": "MST-005",
+      "musteri_adi": "Can Öztürk",
+      "segment": "Standart",
+      "yillik_alisveris_tl": 3500,
+      "oncelikli_destek": false,
+      "iade_suresi_gun": 14,
+      "otomatik_kupon_hakki": false,
+      "max_iade_tutari_tl": 1000,
+      "notlar": "Fraud şüphesi geçmişi var, işlemler dikkatli incelenmeli"
+    },
+    {
+      "musteri_id": "MST-006",
+      "musteri_adi": "Fatma Şahin",
+      "segment": "Gold",
+      "yillik_alisveris_tl": 28000,
+      "oncelikli_destek": false,
+      "iade_suresi_gun": 21,
+      "otomatik_kupon_hakki": false,
+      "max_iade_tutari_tl": 4000,
+      "notlar": "İade süresi geçmiş istisna talebi açık"
+    },
+    {
+      "musteri_id": "MST-007",
+      "musteri_adi": "Ali Koç",
+      "segment": "VIP",
+      "yillik_alisveris_tl": 62000,
+      "oncelikli_destek": true,
+      "iade_suresi_gun": 30,
+      "otomatik_kupon_hakki": true,
+      "max_iade_tutari_tl": 12000,
+      "notlar": "Şikayet geçmişi var, müşteri deneyimi müdürü takipte"
+    }
+  ]
+}

@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>OpsAssist – İç Operasyon Asistanı</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #0d0f14;
+    --surface: #151820;
+    --surface2: #1c2030;
+    --surface3: #242840;
+    --border: rgba(255,255,255,0.08);
+    --border2: rgba(255,255,255,0.14);
+    --accent: #4f7cff;
+    --accent2: #7c5cfc;
+    --accent-glow: rgba(79,124,255,0.18);
+    --text: #e8eaf0;
+    --text2: #8b90a0;
+    --text3: #555b70;
+    --success: #2dd4a0;
+    --warning: #f5a623;
+    --danger: #f0616a;
+    --tag-doc: rgba(79,124,255,0.15);
+    --tag-doc-t: #7ba8ff;
+    --tag-case: rgba(45,212,160,0.15);
+    --tag-case-t: #2dd4a0;
+    --tag-cust: rgba(245,166,35,0.15);
+    --tag-cust-t: #f5c042;
+    --font: 'IBM Plex Sans', system-ui, sans-serif;
+    --mono: 'IBM Plex Mono', monospace;
+  }
+
+  html, body { height: 100%; background: var(--bg); color: var(--text); font-family: var(--font); }
+
+  /* ── APP SHELL ── */
+  .app { display: flex; flex-direction: column; height: 100dvh; max-width: 430px; margin: 0 auto; position: relative; }
+
+  /* ── HEADER ── */
+  header {
+    flex-shrink: 0;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 14px 18px 12px;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    backdrop-filter: blur(12px);
+  }
+  .logo { display: flex; align-items: center; gap: 10px; }
+  .logo-mark {
+    width: 34px; height: 34px; border-radius: 10px;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    display: flex; align-items: center; justify-content: center;
+    font-size: 15px; font-weight: 600; color: #fff;
+    box-shadow: 0 0 16px rgba(79,124,255,0.35);
+  }
+  .logo-text { font-size: 15px; font-weight: 600; letter-spacing: -0.02em; }
+  .logo-sub { font-size: 11px; color: var(--text2); margin-top: 1px; }
+  .status-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--success); box-shadow: 0 0 6px var(--success); animation: pulse 2s infinite; }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.5} }
+
+  /* ── QUICK ACTIONS ── */
+  .quick-bar {
+    flex-shrink: 0;
+    display: flex; gap: 8px; overflow-x: auto; padding: 10px 16px;
+    scrollbar-width: none; border-bottom: 1px solid var(--border);
+    background: var(--surface);
+  }
+  .quick-bar::-webkit-scrollbar { display: none; }
+  .quick-chip {
+    flex-shrink: 0; white-space: nowrap;
+    padding: 6px 12px; border-radius: 20px;
+    border: 1px solid var(--border2); background: var(--surface2);
+    color: var(--text2); font-size: 12px; font-family: var(--font);
+    cursor: pointer; transition: all 0.15s;
+  }
+  .quick-chip:hover, .quick-chip:active { background: var(--surface3); color: var(--text); border-color: var(--accent); }
+
+  /* ── MESSAGES ── */
+  .messages { flex: 1; overflow-y: auto; padding: 16px 14px; display: flex; flex-direction: column; gap: 14px; scrollbar-width: thin; scrollbar-color: var(--surface3) transparent; }
+
+  /* ── MESSAGE BUBBLE ── */
+  .msg { display: flex; flex-direction: column; gap: 6px; max-width: 92%; }
+  .msg.user { align-self: flex-end; align-items: flex-end; }
+  .msg.assistant { align-self: flex-start; align-items: flex-start; }
+
+  .bubble {
+    padding: 11px 14px; border-radius: 18px;
+    font-size: 14px; line-height: 1.65;
+  }
+  .user .bubble {
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    color: #fff; border-bottom-right-radius: 5px;
+  }
+  .assistant .bubble {
+    background: var(--surface2); border: 1px solid var(--border);
+    color: var(--text); border-bottom-left-radius: 5px;
+  }
+
+  /* ── SOURCE TAGS ── */
+  .sources { display: flex; flex-wrap: wrap; gap: 5px; padding-left: 2px; }
+  .src-tag {
+    font-size: 10.5px; font-weight: 500; padding: 2px 8px; border-radius: 4px;
+    letter-spacing: 0.02em;
+  }
+  .src-tag.doc { background: var(--tag-doc); color: var(--tag-doc-t); }
+  .src-tag.case { background: var(--tag-case); color: var(--tag-case-t); }
+  .src-tag.cust { background: var(--tag-cust); color: var(--tag-cust-t); }
+  .src-label { font-size: 10px; color: var(--text3); padding-left: 2px; align-self: center; }
+
+  /* ── THINKING INDICATOR ── */
+  .thinking { display: flex; align-items: center; gap: 10px; padding: 10px 14px; background: var(--surface2); border-radius: 18px; border: 1px solid var(--border); border-bottom-left-radius: 5px; }
+  .think-dots { display: flex; gap: 4px; }
+  .think-dots span { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); animation: bounce 1.2s infinite; }
+  .think-dots span:nth-child(2) { animation-delay: 0.2s; }
+  .think-dots span:nth-child(3) { animation-delay: 0.4s; }
+  @keyframes bounce { 0%,60%,100%{transform:translateY(0)} 30%{transform:translateY(-5px)} }
+  .think-text { font-size: 12px; color: var(--text2); font-style: italic; }
+
+  /* ── ROUTING BADGE ── */
+  .routing-info {
+    font-size: 10.5px; color: var(--text3);
+    display: flex; align-items: center; gap: 5px; padding-left: 2px;
+  }
+  .routing-icon { width: 10px; height: 10px; }
+
+  /* ── ANSWER TEXT FORMATTING ── */
+  .answer-text { white-space: pre-wrap; }
+  .answer-text strong { font-weight: 600; color: var(--text); }
+
+  /* ── INPUT AREA ── */
+  .input-area {
+    flex-shrink: 0; padding: 12px 14px 16px;
+    background: var(--surface); border-top: 1px solid var(--border);
+  }
+  .input-row { display: flex; gap: 8px; align-items: flex-end; }
+  textarea {
+    flex: 1; background: var(--surface2); border: 1px solid var(--border2);
+    border-radius: 14px; color: var(--text); font-family: var(--font); font-size: 14px;
+    padding: 10px 14px; resize: none; outline: none;
+    min-height: 42px; max-height: 120px; line-height: 1.5;
+    transition: border-color 0.15s;
+  }
+  textarea::placeholder { color: var(--text3); }
+  textarea:focus { border-color: var(--accent); }
+
+  .send-btn {
+    width: 42px; height: 42px; border-radius: 12px; flex-shrink: 0;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    border: none; cursor: pointer; display: flex; align-items: center; justify-content: center;
+    transition: all 0.15s; box-shadow: 0 2px 12px rgba(79,124,255,0.3);
+  }
+  .send-btn:hover { transform: scale(1.05); box-shadow: 0 4px 18px rgba(79,124,255,0.45); }
+  .send-btn:active { transform: scale(0.97); }
+  .send-btn:disabled { opacity: 0.4; cursor: not-allowed; transform: none; }
+  .send-btn svg { width: 18px; height: 18px; fill: none; stroke: #fff; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+  /* ── TABS ── */
+  .tabs { flex-shrink: 0; display: flex; border-bottom: 1px solid var(--border); background: var(--surface); }
+  .tab { flex: 1; padding: 10px 4px; font-size: 11.5px; color: var(--text2); border: none; background: none; cursor: pointer; font-family: var(--font); border-bottom: 2px solid transparent; transition: all 0.15s; }
+  .tab.active { color: var(--accent); border-bottom-color: var(--accent); font-weight: 500; }
+
+  /* ── PANELS ── */
+  .panel { display: none; flex: 1; overflow-y: auto; padding: 14px; }
+  .panel.active { display: block; }
+
+  /* ── DATA CARDS ── */
+  .data-card {
+    background: var(--surface2); border: 1px solid var(--border);
+    border-radius: 12px; padding: 12px 14px; margin-bottom: 10px;
+  }
+  .data-card-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 8px; }
+  .data-card-title { font-size: 13px; font-weight: 500; }
+  .badge { font-size: 10px; padding: 2px 8px; border-radius: 4px; font-weight: 500; }
+  .badge.platinum { background: rgba(124,92,252,0.2); color: #b09cff; }
+  .badge.gold { background: rgba(245,166,35,0.2); color: #f5c042; }
+  .badge.silver { background: rgba(139,144,160,0.2); color: #a0a8bc; }
+  .badge.standard { background: rgba(85,91,112,0.2); color: #8b90a0; }
+  .badge.onaylandi { background: rgba(45,212,160,0.15); color: #2dd4a0; }
+  .badge.reddedildi { background: rgba(240,97,106,0.15); color: #f0616a; }
+  .badge.acik { background: rgba(245,166,35,0.15); color: #f5c042; }
+  .data-row { display: flex; justify-content: space-between; font-size: 11.5px; color: var(--text2); padding: 3px 0; border-bottom: 1px solid rgba(255,255,255,0.04); }
+  .data-row:last-child { border-bottom: none; }
+  .data-row span:last-child { color: var(--text); font-weight: 500; }
+
+  /* ── EMPTY STATE ── */
+  .empty-state { display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100%; text-align: center; gap: 12px; padding: 32px; }
+  .empty-icon { font-size: 40px; }
+  .empty-title { font-size: 16px; font-weight: 500; }
+  .empty-sub { font-size: 13px; color: var(--text2); line-height: 1.6; }
+
+  /* ── API CONFIG ── */
+  .api-config { padding: 14px; background: var(--surface2); border: 1px solid var(--border); border-radius: 12px; margin-bottom: 14px; font-size: 12px; color: var(--text2); }
+  .api-config input { width: 100%; background: var(--surface3); border: 1px solid var(--border); border-radius: 8px; color: var(--text); font-family: var(--mono); font-size: 11px; padding: 7px 10px; outline: none; margin-top: 6px; }
+  .api-config input:focus { border-color: var(--accent); }
+  .api-url-row { display: flex; gap: 6px; margin-top: 6px; }
+  .api-url-row input { flex: 1; margin: 0; }
+  .save-btn { background: var(--accent); border: none; border-radius: 8px; color: #fff; padding: 0 12px; font-size: 11px; cursor: pointer; font-family: var(--font); }
+</style>
+</head>
+<body>
+
+<div class="app" id="app">
+
+  <!-- HEADER -->
+  <header>
+    <div class="logo">
+      <div class="logo-mark">OA</div>
+      <div>
+        <div class="logo-text">OpsAssist</div>
+        <div class="logo-sub">İç Operasyon Asistanı</div>
+      </div>
+    </div>
+    <div class="status-dot"></div>
+  </header>
+
+  <!-- TABS -->
+  <div class="tabs">
+    <button class="tab active" onclick="showTab('chat')">💬 Sohbet</button>
+    <button class="tab" onclick="showTab('cases')">📁 Vakalar</button>
+    <button class="tab" onclick="showTab('customers')">👥 Müşteriler</button>
+    <button class="tab" onclick="showTab('settings')">⚙️ Ayarlar</button>
+  </div>
+
+  <!-- ── CHAT PANEL ── -->
+  <div class="panel active" id="panel-chat" style="padding:0; display:flex; flex-direction:column;">
+
+    <!-- Quick Actions -->
+    <div class="quick-bar">
+      <button class="quick-chip" onclick="sendQuick('Bu talep hangi prosedüre göre ele alınmalı?')">📋 Prosedür sor</button>
+      <button class="quick-chip" onclick="sendQuick('Benzer bir vaka daha önce olmuş mu?')">🔍 Benzer vaka</button>
+      <button class="quick-chip" onclick="sendQuick('Fatma Sahin iade suresi gecmis onaylanmali mi?')">⚖️ İstisna karar</button>
+      <button class="quick-chip" onclick="sendQuick('Ahmet Yılmaz için istisna kuralı var mı?')">🏷️ Müşteri istisna</button>
+      <button class="quick-chip" onclick="sendQuick('Burak Yildiz odeme itirazini nasil degerlendirmeliyim?')">🔔 Açık vaka</button>
+    </div>
+
+    <!-- Messages -->
+    <div class="messages" id="messages">
+      <div class="empty-state" id="empty-state">
+        <div class="empty-icon">🤖</div>
+        <div class="empty-title">Merhaba, nasıl yardımcı olabilirim?</div>
+        <div class="empty-sub">Politika sorularını, geçmiş vakaları ve müşteri bilgilerini birleştirerek sana en doğru cevabı üretirim.</div>
+      </div>
+    </div>
+
+    <!-- Input -->
+    <div class="input-area">
+      <div class="input-row">
+        <textarea id="question" placeholder="Sorunuzu yazın..." rows="1" onkeydown="handleKey(event)" oninput="autoResize(this)"></textarea>
+        <button class="send-btn" id="send-btn" onclick="sendMessage()">
+          <svg viewBox="0 0 24 24"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── CASES PANEL ── -->
+  <div class="panel" id="panel-cases"></div>
+
+  <!-- ── CUSTOMERS PANEL ── -->
+  <div class="panel" id="panel-customers"></div>
+
+  <!-- ── SETTINGS PANEL ── -->
+  <div class="panel" id="panel-settings">
+    <div class="api-config">
+      <div style="font-weight:500; color:var(--text); margin-bottom:4px;">🔌 Backend Bağlantısı</div>
+      <div>API adresini girin (Docker çalışıyorsa varsayılan: localhost:8001)</div>
+      <div class="api-url-row">
+        <input type="text" id="api-url-input" placeholder="http://localhost:8001" />
+        <button class="save-btn" onclick="saveApiUrl()">Kaydet</button>
+      </div>
+    </div>
+    <div style="font-size:12px; color:var(--text2); line-height:1.7;">
+      <strong style="color:var(--text); display:block; margin-bottom:8px;">Sistem Hakkında</strong>
+      Bu prototip üç veri kaynağını birleştirerek çalışır:<br><br>
+      <span style="color:var(--tag-doc-t);">■</span> <strong>Dokümanlar</strong> — Politika ve prosedür dosyaları<br>
+      <span style="color:var(--tag-case-t);">■</span> <strong>Vakalar</strong> — Geçmiş vaka kayıt veritabanı (CSV)<br>
+      <span style="color:var(--tag-cust-t);">■</span> <strong>Müşteriler</strong> — Segment ve özel kural verileri (JSON)<br><br>
+      Agent, sorunuzu analiz ederek hangi kaynakların kullanılacağına otomatik karar verir.
+    </div>
+  </div>
+
+</div>
+
+<script>
+let API_BASE = localStorage.getItem('api_url') || 'http://localhost:8001';
+document.getElementById('api-url-input').value = API_BASE;
+
+function saveApiUrl() {
+  API_BASE = document.getElementById('api-url-input').value.trim().replace(/\/$/, '');
+  localStorage.setItem('api_url', API_BASE);
+  alert('Kaydedildi: ' + API_BASE);
+}
+
+// ── TAB SWITCHING ──
+function showTab(tab) {
+  document.querySelectorAll('.tab').forEach((t,i) => t.classList.toggle('active', ['chat','cases','customers','settings'][i] === tab));
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  const panel = document.getElementById('panel-' + tab);
+  panel.classList.add('active');
+  if (tab === 'cases') loadCases();
+  if (tab === 'customers') loadCustomers();
+}
+
+// ── TEXTAREA AUTO-RESIZE ──
+function autoResize(el) {
+  el.style.height = 'auto';
+  el.style.height = Math.min(el.scrollHeight, 120) + 'px';
+}
+
+function handleKey(e) {
+  if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMessage(); }
+}
+
+// ── SEND QUICK ──
+function sendQuick(text) {
+  document.getElementById('question').value = text;
+  showTab('chat');
+  sendMessage();
+}
+
+// ── SEND MESSAGE ──
+async function sendMessage() {
+  const input = document.getElementById('question');
+  const q = input.value.trim();
+  if (!q) return;
+
+  const empty = document.getElementById('empty-state');
+  if (empty) empty.remove();
+
+  appendUserBubble(q);
+  input.value = ''; input.style.height = '';
+  setLoading(true);
+
+  const thinkEl = appendThinking();
+
+  try {
+    const res = await fetch(`${API_BASE}/api/v1/query`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ question: q })
+    });
+
+    if (!res.ok) {
+      const err = await res.json();
+      throw new Error(err.detail || 'Sunucu hatası');
+    }
+
+    const data = await res.json();
+    thinkEl.remove();
+    appendAssistantBubble(data.answer, data.sources_used, data.routing_reason);
+  } catch (err) {
+    thinkEl.remove();
+    appendErrorBubble(err.message);
+  } finally {
+    setLoading(false);
+  }
+}
+
+function setLoading(v) {
+  document.getElementById('send-btn').disabled = v;
+}
+
+function appendUserBubble(text) {
+  const el = document.createElement('div');
+  el.className = 'msg user';
+  el.innerHTML = `<div class="bubble">${escHtml(text)}</div>`;
+  getMessages().appendChild(el);
+  scrollBottom();
+}
+
+function appendThinking() {
+  const el = document.createElement('div');
+  el.className = 'msg assistant';
+  el.innerHTML = `<div class="thinking"><div class="think-dots"><span></span><span></span><span></span></div><span class="think-text">Kaynaklar taranıyor…</span></div>`;
+  getMessages().appendChild(el);
+  scrollBottom();
+  return el;
+}
+
+function appendAssistantBubble(answer, sources, routing) {
+  const tagMap = {
+    'Politika/Prosedür Dokümanları': { cls: 'doc', icon: '📄' },
+    'Geçmiş Vaka Kayıtları': { cls: 'case', icon: '📁' },
+    'Müşteri Segmentleri': { cls: 'cust', icon: '👥' }
+  };
+
+  const tagsHtml = (sources || []).map(s => {
+    const m = tagMap[s] || { cls: 'doc', icon: '📌' };
+    return `<span class="src-tag ${m.cls}">${m.icon} ${s}</span>`;
+  }).join('');
+
+  const routingHtml = routing ? `<div class="routing-info">↳ ${escHtml(routing)}</div>` : '';
+
+  const el = document.createElement('div');
+  el.className = 'msg assistant';
+  el.innerHTML = `
+    <div class="bubble"><div class="answer-text">${escHtml(answer)}</div></div>
+    ${tagsHtml ? `<div class="sources">${tagsHtml}<span class="src-label">kaynaklar</span></div>` : ''}
+    ${routingHtml}
+  `;
+  getMessages().appendChild(el);
+  scrollBottom();
+}
+
+function appendErrorBubble(msg) {
+  const el = document.createElement('div');
+  el.className = 'msg assistant';
+  el.innerHTML = `<div class="bubble" style="border-color:rgba(240,97,106,0.3); color:var(--danger);">⚠️ Hata: ${escHtml(msg)}<br><small style="color:var(--text2)">Backend'in çalışır durumda olduğunu kontrol edin (Ayarlar sekmesi).</small></div>`;
+  getMessages().appendChild(el);
+  scrollBottom();
+}
+
+function getMessages() { return document.getElementById('messages'); }
+function scrollBottom() { const m = getMessages(); m.scrollTop = m.scrollHeight; }
+function escHtml(s) { return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+// ── LOAD CASES ──
+async function loadCases() {
+  const panel = document.getElementById('panel-cases');
+  if (panel.dataset.loaded) return;
+  panel.innerHTML = '<div style="text-align:center;padding:32px;color:var(--text2)">Yükleniyor…</div>';
+  try {
+    const res = await fetch(`${API_BASE}/api/v1/cases`);
+    const data = await res.json();
+    panel.innerHTML = `<div style="font-size:11px;color:var(--text2);margin-bottom:10px">${data.total} vaka bulundu</div>` +
+      data.cases.map(c => `
+        <div class="data-card" onclick="askAboutCase('${c.vaka_id}')">
+          <div class="data-card-header">
+            <div class="data-card-title">${escHtml(c.vaka_id)} — ${escHtml(c.musteri_adi)}</div>
+            <span class="badge ${c.durum === 'Kapalı' ? 'onaylandi' : c.durum === 'Açık' ? 'acik' : 'reddedildi'}">${c.durum}</span>
+          </div>
+          <div class="data-row"><span>Kategori</span><span>${c.kategori}</span></div>
+          
+          <div class="data-row"><span>Tutar</span><span>${c.tutar} TL</span></div>
+          <div class="data-row"><span>Sonuç</span><span>${c.sonuc || '—'}</span></div>
+        </div>
+      `).join('');
+    panel.dataset.loaded = '1';
+  } catch(e) { panel.innerHTML = `<div style="color:var(--danger);padding:16px">Yüklenemedi: ${e.message}</div>`; }
+}
+
+function askAboutCase(id) {
+  showTab('chat');
+  document.getElementById('question').value = `${id} numaralı vakayı analiz et ve benzer vakalar ışığında değerlendirme yap.`;
+  sendMessage();
+}
+
+// ── LOAD CUSTOMERS ──
+async function loadCustomers() {
+  const panel = document.getElementById('panel-customers');
+  if (panel.dataset.loaded) return;
+  panel.innerHTML = '<div style="text-align:center;padding:32px;color:var(--text2)">Yükleniyor…</div>';
+  try {
+    const res = await fetch(`${API_BASE}/api/v1/customers`);
+    const data = await res.json();
+    panel.innerHTML = data.customers.map(c => {
+      const flags = [];
+      if (c.oncelikli_destek) flags.push('Öncelikli');
+      if (c.otomatik_kupon_hakki) flags.push('Oto. Kupon');
+      
+      
+      return `
+        <div class="data-card" onclick="askAboutCustomer('${c.musteri_id}', '${escHtml(c.musteri_adi)}')">
+          <div class="data-card-header">
+            <div class="data-card-title">${escHtml(c.musteri_adi)}</div>
+            <span class="badge ${c.segment.toLowerCase()}">${c.segment}</span>
+          </div>
+          <div class="data-row"><span>İade Süresi</span><span>${c.iade_suresi_gun} gün</span></div>
+          <div class="data-row"><span>Max İade</span><span>${c.max_iade_tutari_tl} TL</span></div>
+          
+          ${flags.length ? `<div style="margin-top:6px;display:flex;gap:4px;flex-wrap:wrap">${flags.map(f=>`<span class="badge ${f.includes('⚠️')?'reddedildi':'onaylandi'}" style="font-size:10px">${f}</span>`).join('')}</div>` : ''}
+        </div>
+      `;
+    }).join('');
+    panel.dataset.loaded = '1';
+  } catch(e) { panel.innerHTML = `<div style="color:var(--danger);padding:16px">Yüklenemedi: ${e.message}</div>`; }
+}
+
+function askAboutCustomer(id, name) {
+  showTab('chat');
+  document.getElementById('question').value = `${name} (${id}) için istisna kuralları nelerdir ve geçmiş vakaları nasıl değerlendirilebilir?`;
+  sendMessage();
+}
+</script>
+</body>
+</html>

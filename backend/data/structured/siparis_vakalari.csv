@@ -1,0 +1,11 @@
+vaka_id,musteri_adi,segment,kategori,durum,sonuc,tutar,notlar
+VAKA-2024-001,Ahmet Yılmaz,VIP,iade,kapalı,onaylandı,1250,14 gün içinde iade talebi açıldı ürün hasarsız
+VAKA-2024-002,Ayşe Kara,Gold,kargo gecikme,kapalı,kupon tanımlandı,0,7 iş günü gecikme yaşandı 200 TL kupon verildi
+VAKA-2024-003,Mehmet Demir,Standart,ödeme itirazı,kapalı,onaylandı,890,kart ile yapılan işlemde itiraz 7 günde çözüldü
+VAKA-2024-004,Zeynep Çelik,VIP,değişim,kapalı,onaylandı,2100,ürün hasarlı geldi stoktan değişim yapıldı
+VAKA-2024-005,Can Öztürk,Standart,fraud şüphesi,kapalı,reddedildi,4500,aynı gün 3 yüksek tutarlı işlem manuel inceleme
+VAKA-2024-006,Fatma Şahin,Gold,iade,açık,beklemede,670,30 gün geçmiş istisna için takım lideri onayı bekleniyor
+VAKA-2024-007,Ali Koç,VIP,şikayet,kapalı,eskalasyon,0,çözülemeyen şikayet müşteri deneyimi müdürüne iletildi
+VAKA-2024-008,Elif Arslan,Standart,kargo gecikme,kapalı,kupon tanımlandı,0,5 iş günü gecikme 150 TL kupon tanımlandı
+VAKA-2024-009,Burak Yıldız,Gold,ödeme itirazı,açık,beklemede,1800,ikinci itiraz talebi inceleniyor
+VAKA-2024-010,Selin Aydın,VIP,iade,kapalı,onaylandı,3200,hasarlı ürün iade alınmadan geri ödeme yapıldı
